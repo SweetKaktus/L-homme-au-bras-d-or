@@ -1,8 +1,7 @@
 import pytest
+from lieu import Lieu, get_all_lieux
 from tinydb import TinyDB
 from tinydb.storages import MemoryStorage
-
-from lieu import Lieu, get_all_lieux
 
 
 @pytest.fixture
@@ -26,7 +25,7 @@ def sample_lieu_data():
 def test_lieu_init(sample_lieu_data):
     l = Lieu(**sample_lieu_data)
     assert l.titre == "auberge"
-    assert l.textes == {"defaut": "une auberge sombre."}
+    assert l.textes == {"defaut": "Une auberge sombre."}
     assert l.objets == {"defaut": ["cle"]}
     assert l.issues == {"defaut": {"n": "foret"}}
 

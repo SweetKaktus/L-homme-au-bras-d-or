@@ -1,7 +1,6 @@
 from unittest.mock import MagicMock, patch
 
 import pytest
-
 from game import Game
 from joueur import Joueur
 from lieu import Lieu
@@ -23,7 +22,7 @@ def mock_game():
 
 def test_afficher_texte_lieu_actuel_defaut(mock_game):
     g, j, l = mock_game
-    assert g.afficher_texte_lieu_actuel() == "une auberge."
+    assert g.afficher_texte_lieu_actuel() == "Une auberge."
 
 
 def test_afficher_texte_lieu_actuel_priorite(mock_game):

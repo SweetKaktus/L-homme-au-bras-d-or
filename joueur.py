@@ -1,8 +1,7 @@
 from pathlib import Path
 
-from tinydb import Query, TinyDB
-
 from lieu import Lieu, get_all_lieux
+from tinydb import Query, TinyDB
 
 # Classe Joueur, elle contient un nom de joueur, un lien tinydb vers un
 # fichier de sauvegarde, une liste d'item, un lieu associé, une liste d'action ?
@@ -36,9 +35,10 @@ class Joueur:
 
     def supprimer_joueur(self):
         if self.DB.search(self.QUERY_JOUEUR.nom == self.nom):
+            if self.nom == "dummy":
+                return [-1]
             return self.DB.remove(self.QUERY_JOUEUR.nom == self.nom)
-        else:
-            return [-1]
+        return [-1]
 
     # def prendre_objet(self, objet: str):
     #     lieu_actuel = None

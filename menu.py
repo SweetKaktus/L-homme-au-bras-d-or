@@ -107,11 +107,12 @@ class Menu:
 
     def selectionner_un_joueur(self, all_joueurs):
         for i, j in enumerate(all_joueurs):
-            print(f"{i}. {j}")
+            if j.nom != "dummy":
+                print(f"{i}. {j}")
         print()
         joueur_selectionne = input("Veuillez sélectionner un joueur: ")
         for i, j in enumerate(all_joueurs):
-            if str(i) == joueur_selectionne:
+            if j.nom != "dummy" and str(i) == joueur_selectionne:
                 return j
         return
 

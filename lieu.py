@@ -24,7 +24,7 @@ class Lieu:
 
     def __init__(self, titre: str, textes: dict, objets: dict, issues: dict):
         self.titre: str = titre.lower()
-        self.textes: dict = {k.lower(): v.lower() for k, v in textes.items()}
+        self.textes: dict = {k.lower(): v for k, v in textes.items()}
         self.objets: dict = {
             k.lower(): [i.lower() for i in v] for k, v in objets.items()
         }

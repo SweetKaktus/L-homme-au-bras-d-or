@@ -1,8 +1,7 @@
 import pytest
+from joueur import Joueur, get_all_joueurs
 from tinydb import TinyDB
 from tinydb.storages import MemoryStorage
-
-from joueur import Joueur, get_all_joueurs
 
 
 @pytest.fixture
@@ -49,6 +48,14 @@ def test_supprimer_joueur_non_existent(mock_db):
     j = Joueur(nom="NonExistent", lieu="start", objets=[])
     res = j.supprimer_joueur()
     assert res == [-1]
+
+
+def test_supprimer_joueur_dummy(mock_db):
+    j = Joueur(nom="dummy", lieu="start", objets=[])
+    j.sauvegarder_joueur()
+    res = j.supprimer_joueur()
+    assert res == [-1]
+    assert len(mock_db.all()) == 1
 
 
 def test_mettre_a_jour_le_lieu(mock_db):
