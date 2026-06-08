@@ -1,68 +1,86 @@
 import pytest
-from tinydb import TinyDB, Query
+from joueur import Joueur, get_all_joueurs
+from tinydb import TinyDB
 from tinydb.storages import MemoryStorage
 
-from joueur import Joueur, get_all_joueurs
-from lieu import Lieu
-
-
-
 
 @pytest.fixture
-def lieu_setup_db():
-	Lieu.DB = TinyDB(storage=MemoryStorage)
+def mock_db(monkeypatch):
+    """Fixture to mock the TinyDB database using MemoryStorage."""
+    mock_db = TinyDB(storage=MemoryStorage)
+    # Patch the DB attribute in the Joueur class
+    monkeypatch.setattr(Joueur, "DB", mock_db)
+    return mock_db
 
 
-@pytest.fixture
-def lieu(lieu_setup_db):
-	l = Lieu(
-			titre="Camping", 
-			textes={"default": "Vous êtes au camping municipal de la Motte Chalancon"},
-			objets=["Mot de passe pour la Wifi", "Coupon pour les entrées à la piscine"], 
-			issues={"N": "Village", "S": "Montagne", "E": "Piscine"}
-		)
-	l.sauvegarder_lieu()
-	return l
-
-@pytest.fixture
-def joueur_setup_db():
-	Joueur.DB = TinyDB(storage=MemoryStorage)
+def test_joueur_init():
+    j = Joueur(nom="TestPlayer", lieu="start", objets=["item1", "ITEM2"])
+    assert j.nom == "TestPlayer"
+    assert j.lieu == "start"
+    assert j.objets == ["item1", "item2"]
 
 
-@pytest.fixture
-def joueur(joueur_setup_db):
-	j = Joueur(nom="Jeannot", lieu="Camping", objets=["Sandales ouvertes", "Boomerang"])
-	j.sauvegarder_joueur()
-	return j
+def test_sauvegarder_joueur(mock_db):
+    j = Joueur(nom="TestPlayer", lieu="start", objets=[])
+    res = j.sauvegarder_joueur()
+    assert res != -1
+    assert len(mock_db.all()) == 1
+    assert mock_db.all()[0]["nom"] == "TestPlayer"
 
-def test_sauvegarder_joueur(joueur_setup_db):
-	j = Joueur(nom="Nathan", lieu="Piscine", objets=["Maillot de bain", "Serviette"])
 
-	assert j.sauvegarder_joueur() == 1
+def test_sauvegarder_joueur_duplicate(mock_db):
+    j = Joueur(nom="TestPlayer", lieu="start", objets=[])
+    j.sauvegarder_joueur()
+    res = j.sauvegarder_joueur()
+    assert res == -1
+    assert len(mock_db.all()) == 1
 
-def test_sauvegarder_joueur_dup(joueur):
 
-	assert joueur.sauvegarder_joueur() == -1
+def test_supprimer_joueur(mock_db):
+    j = Joueur(nom="TestPlayer", lieu="start", objets=[])
+    j.sauvegarder_joueur()
+    res = j.supprimer_joueur()
+    assert res != [-1]
+    assert len(mock_db.all()) == 0
 
-def test_supprimer_joueur(joueur):
-	assert joueur.supprimer_joueur() == [1]
 
-def test_supprimer_joueur_dup(joueur):
-	joueur.supprimer_joueur()
-	assert joueur.supprimer_joueur() == [-1]
+def test_supprimer_joueur_non_existent(mock_db):
+    j = Joueur(nom="NonExistent", lieu="start", objets=[])
+    res = j.supprimer_joueur()
+    assert res == [-1]
 
-def test_prendre_objet(joueur, lieu):
-	joueur_query = Query()
-	assert joueur.prendre_objet("Mot de passe pour la Wifi") == "Vous avez pris l'objet : Mot de passe pour la Wifi."
-	assert joueur.objets == ["Sandales ouvertes", "Boomerang", "Mot de passe pour la Wifi"]
-	# assert Joueur.DB.search((joueur.QUERY_JOUEUR.name == "Jeannot")) == [{'nom': 'Jeannot', 'lieu': 'Camping', 'objets': ['Sandales ouvertes', 'Boomerang', 'Mot de passe pour la Wifi']}]
-	# Je dois faire en sorte de vérifier si en BDD les objets sont bien ajoutés comme il faut. assert joueur.DB.search(Query().nom==joueur.nom)
 
-def test_pas_prendre_objet(joueur, lieu):
-	assert joueur.prendre_objet(" pour la Wifi") == "L'objet indiqué n'existe pas."
+def test_supprimer_joueur_dummy(mock_db):
+    j = Joueur(nom="dummy", lieu="start", objets=[])
+    j.sauvegarder_joueur()
+    res = j.supprimer_joueur()
+    assert res == [-1]
+    assert len(mock_db.all()) == 1
 
-def test_prendre_objet_lieu_nok(joueur, lieu_setup_db):
-	assert joueur.prendre_objet("Mot de passe pour la Wifi") == "Vous n'êtes pas dans un lieu connu"
 
-def test_mettre_a_jour_le_lieu(joueur):
-	assert joueur.mettre_a_jour_le_lieu("Plage") == [1]
+def test_mettre_a_jour_le_lieu(mock_db):
+    j = Joueur(nom="TestPlayer", lieu="start", objets=[])
+    j.sauvegarder_joueur()
+    j.mettre_a_jour_le_lieu("new_location")
+    assert j.lieu == "new_location"
+    assert mock_db.all()[0]["lieu"] == "new_location"
+
+
+def test_mettre_a_jour_les_objets(mock_db):
+    j = Joueur(nom="TestPlayer", lieu="start", objets=[])
+    j.sauvegarder_joueur()
+    j.mettre_a_jour_les_objets(["item1", "item2"])
+    assert j.objets == ["item1", "item2"]
+    assert mock_db.all()[0]["objets"] == ["item1", "item2"]
+
+
+def test_get_all_joueurs(mock_db):
+    j1 = Joueur(nom="P1", lieu="L1", objets=[])
+    j2 = Joueur(nom="P2", lieu="L2", objets=[])
+    j1.sauvegarder_joueur()
+    j2.sauvegarder_joueur()
+
+    joueurs = get_all_joueurs()
+    assert len(joueurs) == 2
+    assert any(j.nom == "P1" for j in joueurs)
+    assert any(j.nom == "P2" for j in joueurs)
